@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.AvTimer
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -73,9 +75,12 @@ fun FlatTimer(era: Era, ui: TimerUi) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             if (st.list) ListHeader(st)
             else if (st.v < 11) Column {
-                Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) { T("Timer", 17.sp, st.text, Fonts.Sf, weight = FontWeight.SemiBold) }
+                Box(Modifier.fillMaxWidth().height(44.dp), Alignment.Center) {
+                    T("Timer", 17.sp, st.text, Fonts.Sf, weight = FontWeight.SemiBold)
+                    SettingsButton(Icons.Outlined.Settings, st.tint, Modifier.align(Alignment.CenterEnd))
+                }
                 Line(st)
-            } else Spacer(Modifier.height(20.dp))
+            } else Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { SettingsButton(Icons.Outlined.Settings, st.tint) }
 
             if (st.list) ListBody(st, ui) else SingleBody(st, ui)
             FlatTabs(st)
@@ -187,10 +192,9 @@ private fun FlatSoundRow(st: FlatStyle) {
 // iOS 17+ -----------------------------------------------------------------------------------------
 
 @Composable
-private fun ListHeader(st: FlatStyle) = Column(Modifier.padding(horizontal = 16.dp)) {
-    Spacer(Modifier.height(14.dp))
-    T("Timers", if (st.v >= 18) 34.sp else 32.sp, st.text, Fonts.Sf, weight = FontWeight.Bold, spacing = (-.5).sp)
-    Spacer(Modifier.height(8.dp))
+private fun ListHeader(st: FlatStyle) = Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    T("Timers", if (st.v >= 18) 34.sp else 32.sp, st.text, Fonts.Sf, Modifier.weight(1f), FontWeight.Bold, (-.5).sp)
+    SettingsButton(Icons.Outlined.Settings, st.tint)
 }
 
 private val Presets = listOf(60, 180, 300, 600, 900, 1800)
@@ -249,7 +253,7 @@ private fun spell(ms: Long): String {
 }
 
 @Composable
-private fun FlatTabs(st: FlatStyle) = Column(Modifier.background(if (st.dark) Color(0xFF161617) else Color(0xFFF8F8F8))) {
+private fun FlatTabs(st: FlatStyle) = Column(Modifier.background(if (st.dark) Color(0xFF161617) else Color(0xFFF8F8F8)).navigationBarsPadding()) {
     Line(st)
     Row(Modifier.fillMaxWidth().height(50.dp), verticalAlignment = Alignment.CenterVertically) {
         IosTabs.forEachIndexed { i, (name, icon) ->

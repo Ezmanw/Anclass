@@ -53,10 +53,10 @@ enum class Era(
     I18(Platform.Ios, 18, "Timer list", 2024),
     ;
 
-    val title get() = "${platform.label} $version"
+    /** Whether the bottom of this look is light, so the navigation bar needs dark icons. */
+    val darkNavIcons get() = this in setOf(A1, A2, A9, A12, I7, I8, I9)
 
-    /** Neighbour within the same platform, or null at either end. */
-    fun step(by: Int): Era? = entries.getOrNull(ordinal + by)?.takeIf { it.platform == platform }
+    val title get() = "${platform.label} $version"
 
     /** The look the other platform had around the same time. */
     fun counterpart(target: Platform): Era =

@@ -10,15 +10,18 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -38,13 +41,17 @@ private val Grey = Color(0x80FFFFFF)
 
 /** Android 4: Jelly Bean's DeskClock, the first stock Android timer. */
 @Composable
-fun HoloTimer(ui: TimerUi) = Column(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().background(Blackish)) {
+fun HoloTimer(ui: TimerUi) = Column(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().background(Blackish).navigationBarsPadding()) {
     Row(Modifier.fillMaxWidth().height(48.dp)) {
         listOf(Icons.Filled.HourglassEmpty, Icons.Filled.AccessTime, Icons.Outlined.Timer).forEachIndexed { i, icon ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.weight(1f), Alignment.Center) { Icon(icon, null, Modifier.size(26.dp), if (i == 0) Color.White else Grey) }
                 Box(Modifier.fillMaxWidth().height(if (i == 0) 5.dp else 1.dp).background(HoloBlue))
             }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            SettingsButton(Icons.Filled.MoreVert, Color.White, Modifier.weight(1f))
+            Box(Modifier.width(48.dp).height(1.dp).background(HoloBlue))
         }
     }
     if (ui.idle) HoloSetup(ui) else HoloRunning(ui)

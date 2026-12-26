@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -117,7 +118,7 @@ private fun style(era: Era, hour: Int): MaterialStyle {
 @Composable
 fun MaterialTimer(era: Era, ui: TimerUi) {
     val st = style(era, LocalHour.current ?: LocalTime.now().hour)
-    Column(Modifier.fillMaxSize().background(st.background).background(st.statusScrim).statusBarsPadding().background(st.background)) {
+    Column(Modifier.fillMaxSize().background(st.background).background(st.statusScrim).statusBarsPadding().background(st.background).navigationBarsPadding()) {
         Tabs(st)
         if (ui.idle) Setup(st, ui) else Running(st, ui, if (era.version >= 9) StrokeCap.Round else StrokeCap.Butt)
         Box(Modifier.fillMaxWidth().height(92.dp), Alignment.Center) {
@@ -167,7 +168,7 @@ private fun Tabs(st: MaterialStyle) = Row(Modifier.fillMaxWidth().height(if (st.
             )
         }
     }
-    Icon(Icons.Filled.MoreVert, null, Modifier.padding(horizontal = 10.dp).size(24.dp), st.dim)
+    SettingsButton(Icons.Filled.MoreVert, st.dim)
 }
 
 @Composable

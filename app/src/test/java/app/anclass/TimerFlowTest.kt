@@ -57,6 +57,8 @@ class TimerFlowTest {
 
         // Changing era must not touch the timer.
         val before = TimerEngine.state
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithText("iOS").performClick()
         assertEquals(Platform.Ios, TimerEngine.era.platform)
         assertEquals(before, TimerEngine.state)
@@ -96,7 +98,7 @@ class TimerFlowTest {
     }
 
     @Test fun pickingAnEraFromTheList() {
-        compose.onNodeWithText("Android 4").performClick()
+        compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Gingerbread").performClick()
         assertEquals(Era.A2, TimerEngine.era)
         compose.onNodeWithContentDescription("Increase seconds").performClick()

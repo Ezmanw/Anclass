@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +58,7 @@ fun ClassicTimer(era: Era, ui: TimerUi) {
             Box(Modifier.fillMaxWidth().height(27.dp).background(TitleBar).padding(start = 6.dp), Alignment.CenterStart) {
                 T("Timer", 14.sp, Color.White, Fonts.Droid, weight = FontWeight.Bold, shadow = Shadow(Color(0xBB000000), Offset(0f, 2f), 3f))
             }
+            Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { SettingsButton(Icons.Filled.Settings, Color(0xFFBEBEBE)) }
             Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Center, Alignment.CenterHorizontally) {
                 when {
                     ui.idle -> Pickers(ui)
@@ -62,7 +66,7 @@ fun ClassicTimer(era: Era, ui: TimerUi) {
                     else -> AnalogFace(ui)
                 }
             }
-            Row(Modifier.fillMaxWidth().background(Panel).padding(4.dp, 6.dp, 4.dp, 4.dp)) {
+            Row(Modifier.fillMaxWidth().background(Panel).navigationBarsPadding().padding(4.dp, 6.dp, 4.dp, 4.dp)) {
                 if (ui.idle) {
                     ClassicButton("Start", Modifier.weight(1f), ui.entry.seconds > 0) { ui.toggle() }
                     ClassicButton("Reset", Modifier.weight(1f)) { ui.actions.setEntry(Entry(0)) }

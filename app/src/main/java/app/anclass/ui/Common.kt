@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +50,15 @@ import androidx.compose.ui.unit.sp
 import app.anclass.Entry
 import app.anclass.Phase
 import app.anclass.R
+
+/** Opens settings, where the era is chosen. Every era places its own [SettingsButton]. */
+val LocalOpenSettings = staticCompositionLocalOf<() -> Unit> { {} }
+
+@Composable
+fun SettingsButton(icon: ImageVector, tint: Color, modifier: Modifier = Modifier, iconSize: Dp = 24.dp) =
+    Pressable(LocalOpenSettings.current, modifier.size(48.dp), "Settings") { pressed ->
+        Icon(icon, null, Modifier.size(iconSize), if (pressed) tint.copy(alpha = tint.alpha * .5f) else tint)
+    }
 
 class TimerActions(
     val setEntry: (Entry) -> Unit = {},

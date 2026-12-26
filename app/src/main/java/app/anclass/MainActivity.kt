@@ -16,7 +16,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
@@ -29,15 +31,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContent {
             val era = TimerEngine.era
+            var settings by rememberSaveable { mutableStateOf(false) }
+            // Whatever the user is doing, a finished timer comes first.
+            LaunchedEffect(TimerEngine.state.phase) { if (TimerEngine.state.phase == Phase.Ringing) settings = false }
             SideEffect {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = era.darkStatusIcons
-                    isAppearanceLightNavigationBars = false
+                    isAppearanceLightStatusBars = !settings && era.darkStatusIcons
+                    isAppearanceLightNavigationBars = !settings && era.darkNavIcons
                 }
             }
-            App(era, TimerEngine::selectEra, liveTimer())
+            App(era, TimerEngine::selectEra, liveTimer(), settings) { settings = it }
         }
     }
 }

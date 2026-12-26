@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -100,9 +101,9 @@ fun MaterialYouTimer(era: Era, ui: TimerUi) {
     val st = style(era)
     Box(Modifier.fillMaxSize().background(st.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(60.dp).padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 T(if (st.expressive) "Timers" else "Timer", 22.sp, st.text, Fonts.Google, Modifier.weight(1f), if (st.expressive) FontWeight.Medium else FontWeight.Normal)
-                Icon(Icons.Filled.MoreVert, null, Modifier.size(24.dp), st.dim)
+                SettingsButton(Icons.Filled.MoreVert, st.dim)
             }
             if (ui.idle) YouSetup(st, ui) else YouRunning(st, ui)
             YouNav(st)
@@ -199,7 +200,7 @@ private fun durationName(ms: Long): String {
 }
 
 @Composable
-private fun YouNav(st: YouStyle) = Row(Modifier.fillMaxWidth().background(st.nav).height(if (st.expressive) 68.dp else 76.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun YouNav(st: YouStyle) = Row(Modifier.fillMaxWidth().background(st.nav).navigationBarsPadding().height(if (st.expressive) 68.dp else 76.dp), verticalAlignment = Alignment.CenterVertically) {
     val plural = if (st.expressive) "s" else ""
     listOf(
         "Alarm$plural" to Icons.Filled.Alarm,

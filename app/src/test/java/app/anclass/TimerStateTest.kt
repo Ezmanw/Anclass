@@ -1,7 +1,6 @@
 package app.anclass
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class TimerStateTest {
@@ -48,8 +47,6 @@ class TimerStateTest {
     @Test fun eraLineup() {
         assertEquals(listOf(1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17), Era.of(Platform.Android).map { it.version })
         assertEquals((1..18).toList(), Era.of(Platform.Ios).map { it.version })
-        assertNull(Era.A17.step(1))
-        assertNull(Era.I1.step(-1))
         assertEquals(Era.A5, Era.I8.counterpart(Platform.Android))
     }
 }

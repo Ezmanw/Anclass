@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.AvTimer
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -110,6 +112,8 @@ fun GlossTimer(era: Era, ui: TimerUi) {
                         else if (ui.phase == Phase.Paused) GlossButton(st, "Resume", Green, Modifier.weight(1f)) { ui.toggle() }
                     }
                 }
+                // The flip-to-settings button every utility app had in its corner.
+                Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { SettingsButton(Icons.Outlined.Info, Color(0xFF5B6675), iconSize = 21.dp) }
             }
             GlossTabs(st)
         }
@@ -207,7 +211,7 @@ private fun GlossButton(st: GlossStyle, text: String, colors: Pair<Color, Color>
     }
 
 @Composable
-private fun GlossTabs(st: GlossStyle) = Row(Modifier.fillMaxWidth().height(50.dp).background(st.tabBar), verticalAlignment = Alignment.CenterVertically) {
+private fun GlossTabs(st: GlossStyle) = Row(Modifier.fillMaxWidth().background(st.tabBar).navigationBarsPadding().height(50.dp), verticalAlignment = Alignment.CenterVertically) {
     val grey = vertical(0f to Color(0xFFB5B5B5), 1f to Color(0xFF6E6E6E))
     IosTabs.forEachIndexed { i, (name, icon) ->
         val on = i == 3

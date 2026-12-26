@@ -5,15 +5,20 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,19 +29,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,21 +42,17 @@ import androidx.compose.ui.unit.sp
 import app.anclass.Era
 import app.anclass.Platform
 
-private val Bar = Color(0xFF0B0B0C)
+private val Back = Color(0xFF0B0B0C)
 private val Raised = Color(0xFF2A2A2D)
 private val Dim = Color(0xFFA0A0A6)
 
-/** The timer in its chosen era, with the time machine controls underneath. */
+/** The timer in its chosen era, or the settings screen where that era is picked. */
 @Composable
-fun App(era: Era, onEra: (Era) -> Unit, ui: TimerUi) {
-    var picking by rememberSaveable { mutableStateOf(false) }
-    BackHandler(picking) { picking = false }
-    Column(Modifier.fillMaxSize().background(Bar)) {
-        Box(Modifier.weight(1f)) {
-            if (picking) EraList(era) { onEra(it); picking = false }
-            else Crossfade(era, animationSpec = tween(220), label = "era") { EraScreen(it, ui) }
-        }
-        EraBar(era, onEra) { picking = !picking }
+fun App(era: Era, onEra: (Era) -> Unit, ui: TimerUi, settings: Boolean, onSettings: (Boolean) -> Unit) {
+    BackHandler(settings) { onSettings(false) }
+    CompositionLocalProvider(LocalOpenSettings provides { onSettings(true) }) {
+        if (settings) Settings(era, onEra) { onSettings(false) }
+        else Crossfade(era, Modifier.background(Color.Black), tween(220), label = "era") { EraScreen(it, ui) }
     }
 }
 
@@ -73,60 +67,44 @@ fun EraScreen(era: Era, ui: TimerUi) = when (era) {
 }
 
 @Composable
-private fun EraBar(era: Era, onEra: (Era) -> Unit, onPick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().background(Bar).navigationBarsPadding().height(56.dp).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Raised).padding(3.dp)) {
-            Platform.entries.forEach { p ->
-                val on = p == era.platform
-                Box(
-                    Modifier.height(34.dp).clip(RoundedCornerShape(8.dp))
-                        .background(if (on) Color.White else Color.Transparent)
-                        .selectable(on, role = Role.Tab) { onEra(era.counterpart(p)) }
-                        .padding(horizontal = 12.dp),
-                    Alignment.Center,
-                ) { T(p.label, 13.sp, if (on) Color.Black else Color.White, Fonts.Google, weight = FontWeight.Medium) }
-            }
+private fun Settings(era: Era, onEra: (Era) -> Unit, onClose: () -> Unit) = Column(Modifier.fillMaxSize().background(Back).statusBarsPadding()) {
+    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose), Alignment.Center) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", Modifier.size(24.dp), Color.White)
         }
-        Step(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Older version", era.step(-1), onEra)
-        Column(
-            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(10.dp))
-                .clickable(onClickLabel = "Choose a version", role = Role.Button, onClick = onPick),
-            Arrangement.Center, Alignment.CenterHorizontally,
-        ) {
-            T(era.title, 15.sp, Color.White, Fonts.Google, weight = FontWeight.Medium)
-            T("${era.year}", 12.sp, Dim, Fonts.Google)
-        }
-        Step(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Newer version", era.step(1), onEra)
+        T("Settings", 22.sp, Color.White, Fonts.Google, Modifier.padding(start = 8.dp), FontWeight.Medium)
     }
-}
-
-@Composable
-private fun Step(icon: ImageVector, label: String, to: Era?, onEra: (Era) -> Unit) = Box(
-    Modifier.size(48.dp).clip(RoundedCornerShape(24.dp))
-        .clickable(enabled = to != null, role = Role.Button) { to?.let(onEra) },
-    Alignment.Center,
-) { Icon(icon, label, Modifier.size(28.dp), if (to != null) Color.White else Color(0xFF4A4A4F)) }
-
-@Composable
-private fun EraList(current: Era, onEra: (Era) -> Unit) {
-    val eras = Era.of(current.platform).asReversed()
-    val start = (eras.indexOf(current) - 3).coerceAtLeast(0)
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), rememberLazyListState(start)) {
-        items(eras) { e ->
-            Row(
-                Modifier.fillMaxWidth().height(60.dp)
-                    .background(if (e == current) Raised else Color.Transparent)
-                    .selectable(e == current, role = Role.RadioButton) { onEra(e) }
-                    .padding(horizontal = 24.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                T(e.title, 18.sp, Color.White, Fonts.Google, weight = FontWeight.Medium)
-                Spacer(Modifier.width(12.dp))
-                T(e.nickname, 14.sp, Dim, Fonts.Google, Modifier.weight(1f))
-                T("${e.year}", 14.sp, Dim, Fonts.Google)
+    T("Timer style", 14.sp, Dim, Fonts.Google, Modifier.padding(horizontal = 24.dp, vertical = 8.dp), FontWeight.Medium)
+    Row(Modifier.padding(horizontal = 24.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Raised).padding(4.dp)) {
+        Platform.entries.forEach { p ->
+            val on = p == era.platform
+            Box(
+                Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(9.dp))
+                    .background(if (on) Color.White else Color.Transparent)
+                    .selectable(on, role = Role.Tab) { onEra(era.counterpart(p)) },
+                Alignment.Center,
+            ) { T(p.label, 16.sp, if (on) Color.Black else Color.White, Fonts.Google, weight = FontWeight.Medium) }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    // A fresh list per platform, so it opens at the selected version.
+    key(era.platform) {
+        val eras = Era.of(era.platform).asReversed()
+        val list = rememberLazyListState((eras.indexOf(era) - 3).coerceAtLeast(0))
+        LazyColumn(Modifier.weight(1f), list, WindowInsets.navigationBars.asPaddingValues()) {
+            items(eras) { e ->
+                Row(
+                    Modifier.fillMaxWidth().height(60.dp)
+                        .background(if (e == era) Raised else Color.Transparent)
+                        .selectable(e == era, role = Role.RadioButton) { onEra(e); onClose() }
+                        .padding(horizontal = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    T(e.title, 18.sp, Color.White, Fonts.Google, weight = FontWeight.Medium)
+                    Spacer(Modifier.width(12.dp))
+                    T(e.nickname, 14.sp, Dim, Fonts.Google, Modifier.weight(1f))
+                    T("${e.year}", 14.sp, Dim, Fonts.Google)
+                }
             }
         }
     }
